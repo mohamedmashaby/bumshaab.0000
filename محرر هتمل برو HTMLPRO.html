@@ -1,0 +1,1391 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0e639c">
+<title>محرر HTML Pro</title>
+<style>
+  :root {
+    --bg: #1e1e1e;
+    --panel: #252526;
+    --panel-2: #2d2d30;
+    --border: #333;
+    --text: #ddd;
+    --text-dim: #aaa;
+    --text-bright: #fff;
+    --accent: #0e639c;
+    --accent-hover: #1177bb;
+    --danger: #a1260d;
+    --danger-hover: #c42b1c;
+    --code-bg: #1e1e1e;
+    --code-text: #d4d4d4;
+    --line-num: #858585;
+    --hl: #ffd700;
+    --hl-cur: #ff8c00;
+    --font-size: 14px;
+    --line-height: 1.5;
+  }
+  body.light {
+    --bg: #f5f5f5;
+    --panel: #ffffff;
+    --panel-2: #eef0f2;
+    --border: #d0d4d9;
+    --text: #1f1f1f;
+    --text-dim: #5a5a5a;
+    --text-bright: #000;
+    --accent: #0078d4;
+    --accent-hover: #106ebe;
+    --danger: #c0392b;
+    --danger-hover: #e74c3c;
+    --code-bg: #ffffff;
+    --code-text: #1f1f1f;
+    --line-num: #9aa0a6;
+    --hl: #ffe066;
+    --hl-cur: #ffa94d;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    font-family: system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif;
+    background: var(--bg); color: var(--text);
+    display: flex; flex-direction: column; overflow: hidden;
+    transition: background .2s, color .2s;
+  }
+
+  /* ================= Splash ================= */
+  #splash {
+    position: fixed; inset: 0; z-index: 9999;
+    background: linear-gradient(135deg, #0b1e2e 0%, #0e639c 100%);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 18px; color: #fff;
+    transition: opacity .6s ease, visibility .6s ease;
+  }
+  #splash.hide { opacity: 0; visibility: hidden; }
+  #splash .logo-svg { width: 110px; height: 110px; filter: drop-shadow(0 8px 24px rgba(0,0,0,.4)); animation: pop .7s cubic-bezier(.2,.9,.3,1.4); }
+  #splash h1 { margin: 0; font-size: 26px; letter-spacing: .5px; font-weight: 700; }
+  #splash p { margin: 0; opacity: .85; font-size: 14px; }
+  #splash .loader { width: 180px; height: 4px; border-radius: 2px; background: rgba(255,255,255,.2); overflow: hidden; margin-top: 6px; }
+  #splash .loader::before {
+    content: ''; display: block; height: 100%; width: 40%;
+    background: #fff; border-radius: 2px;
+    animation: load 1.1s ease-in-out infinite;
+  }
+  @keyframes pop { 0% { transform: scale(.6); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+  @keyframes load { 0% { transform: translateX(-120%); } 100% { transform: translateX(320%); } }
+
+  /* ================= Header ================= */
+  header {
+    background: var(--panel); border-bottom: 1px solid var(--border);
+    padding: 6px 10px; display: flex; align-items: center; gap: 6px;
+    position: relative; z-index: 50;
+  }
+  .brand { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; }
+  .brand .logo-mini { width: 26px; height: 26px; flex-shrink: 0; }
+  .brand h1 {
+    font-size: 15px; margin: 0; color: var(--text-bright);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    font-weight: 600;
+  }
+  .brand .sub { font-size: 11px; color: var(--text-dim); margin-inline-start: 4px; }
+  .icon-btn {
+    background: transparent; color: var(--text);
+    border: 1px solid transparent; border-radius: 6px;
+    width: 34px; height: 34px;
+    display: inline-flex; align-items: center; justify-content: center;
+    cursor: pointer; font-size: 16px; padding: 0; flex-shrink: 0;
+    transition: background .15s, border-color .15s;
+  }
+  .icon-btn:hover { background: var(--panel-2); border-color: var(--border); }
+  .icon-btn:disabled { opacity: .35; cursor: not-allowed; }
+  .icon-btn.primary { background: var(--accent); color: #fff; }
+  .icon-btn.primary:hover { background: var(--accent-hover); }
+  .icon-btn svg { width: 18px; height: 18px; }
+
+  /* ================= More menu ================= */
+  .more-menu {
+    position: absolute; top: 48px; left: 10px;
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 8px; padding: 4px; min-width: 230px;
+    z-index: 100; box-shadow: 0 8px 28px rgba(0,0,0,.35);
+    display: flex; flex-direction: column;
+    animation: menuIn .15s ease;
+  }
+  .more-menu.hidden { display: none; }
+  @keyframes menuIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
+  .more-menu button {
+    display: flex; align-items: center; gap: 10px;
+    background: transparent; color: var(--text); text-align: start;
+    padding: 8px 10px; border-radius: 5px; border: none;
+    cursor: pointer; font-size: 13px; width: 100%; font-family: inherit;
+  }
+  .more-menu button:hover { background: var(--accent); color: #fff; }
+  .more-menu button .mi { width: 18px; text-align: center; flex-shrink: 0; }
+  .more-menu .sep { height: 1px; background: var(--border); margin: 4px 2px; }
+  .more-menu .kb {
+    margin-inline-start: auto; font-size: 11px; opacity: .6;
+    font-family: 'Courier New', monospace;
+  }
+
+  /* ================= Container ================= */
+  .container { display: flex; flex: 1; overflow: hidden; position: relative; }
+
+  /* ================= Sidebar ================= */
+  .sidebar {
+    width: 220px; background: var(--panel);
+    border-inline-end: 1px solid var(--border);
+    display: flex; flex-direction: column; overflow: hidden;
+  }
+  .sidebar-header {
+    padding: 8px; border-bottom: 1px solid var(--border);
+    display: flex; gap: 4px;
+  }
+  .sidebar-header button {
+    flex: 1; padding: 6px; font-size: 12px;
+    background: var(--accent); color: #fff; border: none;
+    border-radius: 5px; cursor: pointer;
+  }
+  .sidebar-header button:hover { background: var(--accent-hover); }
+  #fileList {
+    list-style: none; margin: 0; padding: 4px;
+    overflow-y: auto; flex: 1;
+  }
+  #fileList li {
+    padding: 8px 10px; cursor: pointer; border-radius: 5px;
+    font-size: 13px; display: flex; align-items: center; gap: 6px;
+    margin-bottom: 2px; color: var(--text);
+  }
+  #fileList li:hover { background: var(--panel-2); }
+  #fileList li.active { background: var(--accent); color: #fff; }
+  #fileList li .fname {
+    flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  #fileList li .icon { flex-shrink: 0; opacity: .8; }
+  #fileList li .del {
+    color: var(--danger); font-weight: bold; padding: 2px 4px;
+    border-radius: 3px; flex-shrink: 0;
+  }
+  #fileList li.active .del { color: #ffd7d0; }
+
+  /* ================= Main ================= */
+  .main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+
+  /* ================= Search bar ================= */
+  .search-bar {
+    background: var(--panel-2); border-bottom: 1px solid var(--border);
+    padding: 6px 8px; display: flex; align-items: center; gap: 6px;
+    flex-wrap: wrap;
+  }
+  .search-bar.hidden { display: none; }
+  .search-bar input[type=text] {
+    flex: 1; min-width: 100px;
+    background: var(--code-bg); border: 1px solid var(--border);
+    color: var(--text); padding: 6px 8px; border-radius: 5px;
+    font-size: 13px; outline: none; font-family: inherit;
+  }
+  .search-bar input[type=text]:focus { border-color: var(--accent); }
+  .search-bar .nav-btn {
+    background: var(--panel); color: var(--text);
+    border: 1px solid var(--border); padding: 5px 8px;
+    border-radius: 4px; cursor: pointer; font-size: 13px;
+  }
+  .search-bar .nav-btn:hover { background: var(--accent); color: #fff; }
+  .search-bar label {
+    display: flex; align-items: center; gap: 4px;
+    font-size: 12px; color: var(--text-dim); user-select: none;
+  }
+  .search-bar #matchCount {
+    font-size: 12px; color: var(--accent); min-width: 48px;
+    text-align: center; background: var(--code-bg);
+    padding: 4px 6px; border-radius: 4px; font-family: monospace;
+  }
+
+  /* ================= Editor ================= */
+  .editor-container { flex: 1; display: flex; overflow: hidden; }
+  .editor-wrapper { flex: 1; position: relative; overflow: hidden; display: flex; }
+  #lineNumbers {
+    background: var(--code-bg); color: var(--line-num);
+    padding: 8px 6px; text-align: right;
+    font-family: 'Courier New', Consolas, monospace;
+    font-size: var(--font-size); line-height: var(--line-height);
+    user-select: none; overflow: hidden;
+    border-inline-end: 1px solid var(--border); min-width: 42px;
+    white-space: pre;
+  }
+  .code-area { flex: 1; position: relative; overflow: hidden; background: var(--code-bg); }
+  #highlightBackdrop {
+    position: absolute; inset: 0; padding: 8px;
+    font-family: 'Courier New', Consolas, monospace;
+    font-size: var(--font-size); line-height: var(--line-height);
+    white-space: pre; overflow: hidden;
+    color: transparent; pointer-events: none;
+    direction: ltr; text-align: left;
+  }
+  #highlightBackdrop mark { background: var(--hl); color: transparent; border-radius: 2px; padding: 0; }
+  #highlightBackdrop mark.current { background: var(--hl-cur); box-shadow: 0 0 0 1px var(--text-bright); }
+  #code {
+    position: absolute; inset: 0;
+    background: transparent; color: var(--code-text);
+    border: none; padding: 8px;
+    font-family: 'Courier New', Consolas, monospace;
+    font-size: var(--font-size); line-height: var(--line-height);
+    resize: none; outline: none; white-space: pre; overflow: auto;
+    direction: ltr; text-align: left;
+    caret-color: var(--accent);
+  }
+  body.wrap #code, body.wrap #highlightBackdrop {
+    white-space: pre-wrap; word-break: break-word;
+  }
+  #preview { flex: 1; border: none; background: #fff; border-inline-start: 1px solid var(--border); }
+  .preview-container { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+  .preview-header {
+    background: var(--panel-2); padding: 4px 10px;
+    font-size: 12px; color: var(--text-dim);
+    border-bottom: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .hidden { display: none !important; }
+
+  /* ================= Status bar ================= */
+  footer {
+    background: var(--panel); border-top: 1px solid var(--border);
+    padding: 4px 10px; font-size: 11.5px; color: var(--text-dim);
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+    font-family: 'Courier New', monospace;
+    min-height: 26px;
+  }
+  footer .status-item { white-space: nowrap; }
+  footer .status-item .val { color: var(--text); }
+  footer .spacer { flex: 1; }
+  footer .saved { color: #4caf50; transition: opacity .3s; }
+  footer .unsaved { color: #ff9800; }
+
+  /* ================= Toast ================= */
+  #toast {
+    position: fixed; bottom: 40px; left: 50%; transform: translateX(-50%) translateY(20px);
+    background: var(--panel); color: var(--text);
+    border: 1px solid var(--border);
+    padding: 10px 16px; border-radius: 8px;
+    box-shadow: 0 8px 24px rgba(0,0,0,.35);
+    font-size: 13px; opacity: 0; pointer-events: none;
+    transition: opacity .25s, transform .25s;
+    z-index: 9000; max-width: 90vw;
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  #toast.error { border-color: var(--danger); }
+  #toast.success { border-color: #4caf50; }
+
+  /* ================= Shortcuts modal ================= */
+  .modal-bg {
+    position: fixed; inset: 0; background: rgba(0,0,0,.55);
+    z-index: 500; display: flex; align-items: center; justify-content: center;
+    padding: 20px; animation: menuIn .15s ease;
+  }
+  .modal-bg.hidden { display: none; }
+  .modal {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 10px; padding: 18px; max-width: 480px; width: 100%;
+    max-height: 85vh; overflow-y: auto;
+  }
+  .modal h2 { margin: 0 0 12px; font-size: 17px; color: var(--text-bright); }
+  .modal table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .modal td { padding: 7px 4px; border-bottom: 1px solid var(--border); }
+  .modal td:first-child { color: var(--text); }
+  .modal td:last-child { text-align: end; }
+  .modal kbd {
+    background: var(--panel-2); border: 1px solid var(--border);
+    border-bottom-width: 2px; padding: 2px 6px; border-radius: 4px;
+    font-family: 'Courier New', monospace; font-size: 12px; color: var(--text-bright);
+  }
+  .modal .close-row { text-align: center; margin-top: 14px; }
+  .modal .close-row button {
+    background: var(--accent); color: #fff; border: none;
+    padding: 8px 22px; border-radius: 6px; cursor: pointer; font-family: inherit;
+  }
+
+  /* ================= Responsive ================= */
+  @media (max-width: 768px) {
+    .brand h1 { font-size: 14px; }
+    .brand .sub { display: none; }
+    .sidebar {
+      position: absolute; top: 0; inset-inline-end: 0; bottom: 0;
+      z-index: 40; transform: translateX(100%);
+      transition: transform .3s; width: 250px;
+      box-shadow: -4px 0 20px rgba(0,0,0,.35);
+    }
+    .sidebar.open { transform: translateX(0); }
+    .editor-container { flex-direction: column; }
+    #preview { border-inline-start: none; border-top: 1px solid var(--border); }
+    .preview-container { min-height: 40%; }
+    .more-menu { left: 6px; right: 6px; min-width: auto; top: 46px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ Splash ============ -->
+<div id="splash">
+  <svg class="logo-svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#ffffff"/>
+        <stop offset="1" stop-color="#bde0ff"/>
+      </linearGradient>
+    </defs>
+    <rect x="8" y="8" width="84" height="84" rx="20" fill="rgba(255,255,255,.08)" stroke="rgba(255,255,255,.35)" stroke-width="2"/>
+    <path d="M38 36 L22 50 L38 64" fill="none" stroke="url(#g1)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M62 36 L78 50 L62 64" fill="none" stroke="url(#g1)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M56 32 L44 68" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/>
+  </svg>
+  <h1>محرر HTML Pro</h1>
+  <p>بيئة تطوير كاملة بدون إنترنت</p>
+  <div class="loader"></div>
+</div>
+
+<!-- ============ Header ============ -->
+<header>
+  <button class="icon-btn" id="menuBtn" title="القائمة" aria-label="القائمة">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+  </button>
+  <div class="brand">
+    <svg class="logo-mini" viewBox="0 0 100 100">
+      <rect x="8" y="8" width="84" height="84" rx="20" fill="var(--accent)"/>
+      <path d="M38 36 L22 50 L38 64" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M62 36 L78 50 L62 64" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M56 32 L44 68" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
+    </svg>
+    <h1>محرر HTML Pro<span class="sub">— بدون إنترنت</span></h1>
+  </div>
+  <button class="icon-btn" id="undoBtn" title="تراجع (Ctrl+Z)" disabled>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 010 10h-3"/></svg>
+  </button>
+  <button class="icon-btn" id="redoBtn" title="إعادة (Ctrl+Y)" disabled>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14l5-5-5-5"/><path d="M20 9H9a5 5 0 000 10h3"/></svg>
+  </button>
+  <button class="icon-btn" id="searchToggle" title="بحث (Ctrl+F)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+  </button>
+  <button class="icon-btn primary" id="saveBtn" title="حفظ (Ctrl+S)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>
+  </button>
+  <button class="icon-btn" id="moreBtn" title="أدوات">
+    <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
+  </button>
+
+  <!-- More menu -->
+  <div class="more-menu hidden" id="moreMenu">
+    <button data-act="new"><span class="mi">📄</span> ملف جديد</button>
+    <button data-act="import"><span class="mi">📂</span> استيراد ملف</button>
+    <button data-act="save"><span class="mi">💾</span> حفظ <span class="kb">Ctrl+S</span></button>
+    <button data-act="download"><span class="mi">⬇️</span> تنزيل الملف</button>
+    <div class="sep"></div>
+    <button data-act="rename"><span class="mi">✏️</span> إعادة تسمية الملف</button>
+    <button data-act="duplicate"><span class="mi">📑</span> نسخ الملف</button>
+    <div class="sep"></div>
+    <button data-act="templates"><span class="mi">📋</span> قوالب جاهزة</button>
+    <button data-act="format"><span class="mi">🎨</span> تنسيق الكود</button>
+    <div class="sep"></div>
+    <button data-act="wrap"><span class="mi">↩️</span> التفاف الأسطر</button>
+    <button data-act="font-plus"><span class="mi">A+</span> تكبير الخط</button>
+    <button data-act="font-minus"><span class="mi">A−</span> تصغير الخط</button>
+    <button data-act="theme"><span class="mi">🌓</span> تبديل المظهر</button>
+    <div class="sep"></div>
+    <button data-act="shortcuts"><span class="mi">⌨️</span> الاختصارات</button>
+    <button data-act="about"><span class="mi">ℹ️</span> حول</button>
+  </div>
+</header>
+
+<!-- ============ Body ============ -->
+<div class="container">
+  <div class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <button id="newFileBtn">+ ملف جديد</button>
+      <button id="importFileBtn">📂 استيراد</button>
+    </div>
+    <ul id="fileList"></ul>
+  </div>
+
+  <div class="main">
+    <!-- Search bar -->
+    <div class="search-bar hidden" id="searchBar">
+      <input type="text" id="searchInput" placeholder="ابحث في الكود..." autocomplete="off" spellcheck="false">
+      <input type="text" id="replaceInput" placeholder="استبدال بـ..." autocomplete="off" spellcheck="false">
+      <button class="nav-btn" id="replaceBtn" title="استبدال">استبدال</button>
+      <button class="nav-btn" id="replaceAllBtn" title="استبدال الكل">الكل</button>
+      <span id="matchCount">0/0</span>
+      <button class="nav-btn" id="prevMatch" title="السابق">▲</button>
+      <button class="nav-btn" id="nextMatch" title="التالي">▼</button>
+      <label><input type="checkbox" id="caseSensitive"> Aa</label>
+      <button class="nav-btn" id="closeSearch" title="إغلاق" style="background:var(--danger);color:#fff;">✕</button>
+    </div>
+
+    <div class="editor-container">
+      <div class="editor-wrapper">
+        <div id="lineNumbers">1</div>
+        <div class="code-area">
+          <div id="highlightBackdrop"></div>
+          <textarea id="code" spellcheck="false" autocapitalize="off" autocorrect="off" wrap="off"></textarea>
+        </div>
+      </div>
+      <div class="preview-container" id="previewContainer">
+        <div class="preview-header">
+          <span>👁️ معاينة مباشرة</span>
+          <button class="nav-btn" id="refreshPreview" style="font-size:11px;padding:2px 8px;">تحديث</button>
+        </div>
+        <iframe id="preview" sandbox="allow-scripts allow-modals allow-forms allow-popups"></iframe>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ Status bar ============ -->
+<footer>
+  <span class="status-item">📍 <span class="val" id="statusLine">س 1</span>، <span class="val" id="statusCol">ع 1</span></span>
+  <span class="status-item">📝 <span class="val" id="statusChars">0</span> حرف</span>
+  <span class="status-item">📄 <span class="val" id="statusFile">—</span></span>
+  <span class="spacer"></span>
+  <span class="status-item" id="statusSave"><span class="saved">✓ محفوظ تلقائيًا</span></span>
+</footer>
+
+<!-- ============ Shortcuts Modal ============ -->
+<div class="modal-bg hidden" id="shortcutsModal">
+  <div class="modal">
+    <h2>⌨️ اختصارات لوحة المفاتيح</h2>
+    <table>
+      <tr><td>حفظ</td><td><kbd>Ctrl</kbd> + <kbd>S</kbd></td></tr>
+      <tr><td>تراجع</td><td><kbd>Ctrl</kbd> + <kbd>Z</kbd></td></tr>
+      <tr><td>إعادة</td><td><kbd>Ctrl</kbd> + <kbd>Y</kbd></td></tr>
+      <tr><td>بحث</td><td><kbd>Ctrl</kbd> + <kbd>F</kbd></td></tr>
+      <tr><td>بحث/التالي</td><td><kbd>Enter</kbd></td></tr>
+      <tr><td>بحث/السابق</td><td><kbd>Shift</kbd> + <kbd>Enter</kbd></td></tr>
+      <tr><td>إغلاق البحث</td><td><kbd>Esc</kbd></td></tr>
+      <tr><td>تاب (مسافتان)</td><td><kbd>Tab</kbd></td></tr>
+      <tr><td>تراجع داخل المحرر</td><td><kbd>Ctrl</kbd> + <kbd>Z</kbd></td></tr>
+    </table>
+    <div class="close-row"><button id="closeShortcuts">حسنًا</button></div>
+  </div>
+</div>
+
+<!-- ============ Templates Modal ============ -->
+<div class="modal-bg hidden" id="templatesModal">
+  <div class="modal">
+    <h2>📋 اختر قالبًا</h2>
+    <table>
+      <tr><td><a href="#" data-tpl="blank" style="color:var(--accent);text-decoration:none;">صفحة HTML فارغة</a></td></tr>
+      <tr><td><a href="#" data-tpl="basic" style="color:var(--accent);text-decoration:none;">صفحة بسيطة بعنوان وفقرة</a></td></tr>
+      <tr><td><a href="#" data-tpl="form" style="color:var(--accent);text-decoration:none;">نموذج إدخال (Form)</a></td></tr>
+      <tr><td><a href="#" data-tpl="grid" style="color:var(--accent);text-decoration:none;">شبكة CSS Grid</a></td></tr>
+      <tr><td><a href="#" data-tpl="flex" style="color:var(--accent);text-decoration:none;">تخطيط Flexbox</a></td></tr>
+    </table>
+    <div class="close-row"><button id="closeTemplates">إلغاء</button></div>
+  </div>
+</div>
+
+<!-- ============ About Modal ============ -->
+<div class="modal-bg hidden" id="aboutModal">
+  <div class="modal">
+    <h2>ℹ️ حول التطبيق</h2>
+    <p style="line-height:1.7;font-size:14px;">
+      <b>محرر HTML Pro</b> — محرر أكواد كامل يعمل بالكامل داخل متصفحك دون الحاجة لاتصال بالإنترنت.
+    </p>
+    <ul style="font-size:13px;line-height:1.9;padding-inline-start:20px;">
+      <li>إنشاء وتحرير وحفظ ملفات HTML متعددة</li>
+      <li>معاينة مباشرة وتنزيل الملفات</li>
+      <li>محرك بحث واستبدال مع تمييز النتائج</li>
+      <li>سجل تراجع/إعادة ذكي</li>
+      <li>قوالب جاهزة وتنسيق تلقائي للكود</li>
+      <li>مظهر داكن/فاتح وتحكم بحجم الخط</li>
+      <li>يعمل على الكمبيوتر والهاتف</li>
+    </ul>
+    <p style="font-size:12px;color:var(--text-dim);text-align:center;">الملفات تُحفظ تلقائيًا في ذاكرة المتصفح المحلية.</p>
+    <div class="close-row"><button id="closeAbout">إغلاق</button></div>
+  </div>
+</div>
+
+<div id="toast"></div>
+<input type="file" id="fileInput" accept=".html,.htm,.css,.js,.txt,.svg,.json,.md" multiple style="display:none">
+
+<script>
+/* =========================================================
+   =============== الحالة والمتغيرات العامة ===============
+   ========================================================= */
+const STORAGE_KEY = 'html_editor_pro_v2';
+const SETTINGS_KEY = 'html_editor_pro_settings_v2';
+const HISTORY_LIMIT = 50;
+
+let files = [];
+let currentIndex = -1;
+let currentFileHandle = null;
+let saveTimeout = null;
+let historyTimeout = null;
+
+const codeEl = document.getElementById('code');
+const lineNumbersEl = document.getElementById('lineNumbers');
+const fileListEl = document.getElementById('fileList');
+const previewEl = document.getElementById('preview');
+const previewContainer = document.getElementById('previewContainer');
+const fileInput = document.getElementById('fileInput');
+const sidebar = document.getElementById('sidebar');
+const backdropEl = document.getElementById('highlightBackdrop');
+const moreMenu = document.getElementById('moreMenu');
+const undoBtn = document.getElementById('undoBtn');
+const redoBtn = document.getElementById('redoBtn');
+
+const searchBar = document.getElementById('searchBar');
+const searchInput = document.getElementById('searchInput');
+const replaceInput = document.getElementById('replaceInput');
+const matchCountEl = document.getElementById('matchCount');
+const caseSensitiveEl = document.getElementById('caseSensitive');
+let searchMatches = [];
+let currentMatchIndex = -1;
+let searchDebounce = null;
+
+const statusLine = document.getElementById('statusLine');
+const statusCol = document.getElementById('statusCol');
+const statusChars = document.getElementById('statusChars');
+const statusFile = document.getElementById('statusFile');
+const statusSave = document.getElementById('statusSave');
+
+let settings = { theme: 'dark', fontSize: 14, wrap: false, preview: true };
+
+/* =========================================================
+   ==================== أدوات مساعدة ====================
+   ========================================================= */
+function escapeHtml(t) {
+  return t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+function toast(msg, type = '') {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = 'show ' + type;
+  clearTimeout(el._t);
+  el._t = setTimeout(() => { el.className = ''; }, 2200);
+}
+
+function markUnsaved() {
+  statusSave.innerHTML = '<span class="unsaved">● جارٍ الحفظ...</span>';
+}
+
+function markSaved() {
+  statusSave.innerHTML = '<span class="saved">✓ محفوظ تلقائيًا</span>';
+}
+
+/* =========================================================
+   ==================== إعدادات ====================
+   ========================================================= */
+function loadSettings() {
+  try {
+    const s = localStorage.getItem(SETTINGS_KEY);
+    if (s) settings = Object.assign(settings, JSON.parse(s));
+  } catch(e) {}
+  applySettings();
+}
+
+function saveSettings() {
+  localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+}
+
+function applySettings() {
+  document.body.classList.toggle('light', settings.theme === 'light');
+  document.body.classList.toggle('wrap', !!settings.wrap);
+  document.documentElement.style.setProperty('--font-size', settings.fontSize + 'px');
+  previewContainer.classList.toggle('hidden', !settings.preview);
+}
+
+/* =========================================================
+   ==================== تحميل وحفظ ====================
+   ========================================================= */
+function loadFiles() {
+  const saved = localStorage.getItem(STORAGE_KEY);
+  if (saved) {
+    try { files = JSON.parse(saved); } catch(e) { files = []; }
+  }
+  if (!files || files.length === 0) {
+    files = [{ name: 'index.html', content: getTemplate('basic', 'index.html') }];
+  }
+  files.forEach(f => { f.history = [f.content]; f.historyIndex = 0; });
+  currentIndex = 0;
+  currentFileHandle = null;
+}
+
+function saveToStorage() {
+  const minimal = files.map(f => ({ name: f.name, content: f.content }));
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(minimal));
+    markSaved();
+  } catch(e) {
+    markUnsaved();
+    toast('فشل الحفظ: الذاكرة ممتلئة', 'error');
+  }
+}
+
+function scheduleSave() {
+  markUnsaved();
+  clearTimeout(saveTimeout);
+  saveTimeout = setTimeout(saveToStorage, 500);
+}
+
+/* =========================================================
+   ==================== سجل التراجع ====================
+   ========================================================= */
+function pushHistory(force = false) {
+  const f = files[currentIndex];
+  if (!f) return;
+  if (!f.history) { f.history = [f.content]; f.historyIndex = 0; return; }
+  const cur = f.history[f.historyIndex];
+  if (!force && cur === f.content) return;
+  f.history = f.history.slice(0, f.historyIndex + 1);
+  f.history.push(f.content);
+  if (f.history.length > HISTORY_LIMIT) f.history.shift();
+  f.historyIndex = f.history.length - 1;
+  updateUndoButtons();
+}
+
+function scheduleHistory() {
+  clearTimeout(historyTimeout);
+  historyTimeout = setTimeout(() => pushHistory(true), 700);
+}
+
+function undo() {
+  const f = files[currentIndex];
+  if (!f || !f.history || f.historyIndex <= 0) return;
+  f.historyIndex--;
+  f.content = f.history[f.historyIndex];
+  codeEl.value = f.content;
+  updateAll();
+  scheduleSave();
+  updateUndoButtons();
+  toast('تم التراجع');
+}
+
+function redo() {
+  const f = files[currentIndex];
+  if (!f || !f.history || f.historyIndex >= f.history.length - 1) return;
+  f.historyIndex++;
+  f.content = f.history[f.historyIndex];
+  codeEl.value = f.content;
+  updateAll();
+  scheduleSave();
+  updateUndoButtons();
+  toast('تمت الإعادة');
+}
+
+function updateUndoButtons() {
+  const f = files[currentIndex];
+  if (!f || !f.history) { undoBtn.disabled = true; redoBtn.disabled = true; return; }
+  undoBtn.disabled = f.historyIndex <= 0;
+  redoBtn.disabled = f.historyIndex >= f.history.length - 1;
+}
+
+/* =========================================================
+   ==================== عرض الواجهة ====================
+   ========================================================= */
+function updateLineNumbers() {
+  const lines = codeEl.value.split('\n').length;
+  let nums = '';
+  for (let i = 1; i <= lines; i++) nums += i + '\n';
+  lineNumbersEl.textContent = nums;
+}
+
+function syncScroll() {
+  lineNumbersEl.scrollTop = codeEl.scrollTop;
+  backdropEl.scrollTop = codeEl.scrollTop;
+  backdropEl.scrollLeft = codeEl.scrollLeft;
+}
+
+function updatePreview() {
+  if (currentIndex >= 0) previewEl.srcdoc = files[currentIndex].content;
+}
+
+function updateStatus() {
+  if (currentIndex < 0 || !files[currentIndex]) return;
+  const text = codeEl.value;
+  statusChars.textContent = text.length.toLocaleString('ar-EG');
+  statusFile.textContent = files[currentIndex].name;
+  updateCursorPos();
+}
+
+function updateCursorPos() {
+  const pos = codeEl.selectionStart;
+  const before = codeEl.value.substring(0, pos);
+  const line = before.split('\n').length;
+  const col = pos - before.lastIndexOf('\n');
+  statusLine.textContent = 'س ' + line;
+  statusCol.textContent = 'ع ' + col;
+}
+
+function updateAll() {
+  updateLineNumbers();
+  updatePreview();
+  updateStatus();
+  updateUndoButtons();
+}
+
+/* =========================================================
+   ==================== قائمة الملفات ====================
+   ========================================================= */
+function renderFileList() {
+  fileListEl.innerHTML = '';
+  files.forEach((file, i) => {
+    const li = document.createElement('li');
+    li.className = i === currentIndex ? 'active' : '';
+    const icon = document.createElement('span');
+    icon.className = 'icon';
+    const ext = (file.name.split('.').pop() || '').toLowerCase();
+    icon.textContent = ext === 'html' || ext === 'htm' ? '📄' : ext === 'css' ? '🎨' : ext === 'js' ? '⚡' : '📃';
+    li.appendChild(icon);
+
+    const name = document.createElement('span');
+    name.className = 'fname';
+    name.textContent = file.name;
+    name.title = 'انقر مرتين لإعادة التسمية';
+    name.ondblclick = (e) => { e.stopPropagation(); renameFile(i); };
+    li.appendChild(name);
+
+    const del = document.createElement('span');
+    del.className = 'del';
+    del.textContent = '✕';
+    del.title = 'حذف';
+    del.onclick = (e) => {
+      e.stopPropagation();
+      if (confirm(`حذف الملف "${file.name}"؟`)) {
+        files.splice(i, 1);
+        if (files.length === 0) files.push({ name: 'index.html', content: getTemplate('basic', 'index.html'), history: [''], historyIndex: 0 });
+        if (currentIndex >= files.length) currentIndex = files.length - 1;
+        if (currentIndex < 0) currentIndex = 0;
+        currentFileHandle = null;
+        refreshUI();
+        toast('تم حذف الملف');
+      }
+    };
+    li.appendChild(del);
+
+    li.onclick = () => selectFile(i);
+    fileListEl.appendChild(li);
+  });
+}
+
+function selectFile(i) {
+  if (i === currentIndex) return;
+  pushHistory(true);
+  currentIndex = i;
+  currentFileHandle = null;
+  refreshUI();
+  if (!searchBar.classList.contains('hidden')) performSearch();
+  if (window.innerWidth <= 768) sidebar.classList.remove('open');
+}
+
+function refreshUI() {
+  if (currentIndex >= 0 && files[currentIndex]) {
+    codeEl.value = files[currentIndex].content;
+  }
+  updateAll();
+  renderFileList();
+  saveToStorage();
+}
+
+/* =========================================================
+   ==================== عمليات الملفات ====================
+   ========================================================= */
+function createNewFile() {
+  const name = prompt('اسم الملف الجديد:', 'new.html');
+  if (!name) return;
+  if (files.some(f => f.name === name)) { toast('يوجد ملف بنفس الاسم', 'error'); return; }
+  const content = getTemplate('blank', name);
+  files.push({ name, content, history: [content], historyIndex: 0 });
+  currentIndex = files.length - 1;
+  currentFileHandle = null;
+  refreshUI();
+  toast('تم إنشاء ' + name, 'success');
+}
+
+function renameFile(i) {
+  const old = files[i].name;
+  const name = prompt('الاسم الجديد:', old);
+  if (!name || name === old) return;
+  if (files.some((f, idx) => idx !== i && f.name === name)) { toast('الاسم مستخدم', 'error'); return; }
+  files[i].name = name;
+  renderFileList();
+  updateStatus();
+  saveToStorage();
+  toast('تم إعادة التسمية', 'success');
+}
+
+function duplicateFile() {
+  if (currentIndex < 0) return;
+  const src = files[currentIndex];
+  let name = src.name.replace(/(\.\w+)?$/, (m) => ' - نسخة' + (m || ''));
+  let n = 2;
+  while (files.some(f => f.name === name)) {
+    name = src.name.replace(/(\.\w+)?$/, (m) => ` - نسخة (${n})` + (m || ''));
+    n++;
+  }
+  const content = src.content;
+  files.push({ name, content, history: [content], historyIndex: 0 });
+  currentIndex = files.length - 1;
+  refreshUI();
+  toast('تم إنشاء نسخة', 'success');
+}
+
+function importFiles(list) {
+  const readers = [];
+  for (const file of list) {
+    readers.push(new Promise((res) => {
+      const r = new FileReader();
+      r.onload = (e) => res({ name: file.name, content: e.target.result });
+      r.readAsText(file);
+    }));
+  }
+  Promise.all(readers).then(results => {
+    let imported = 0;
+    results.forEach(({ name, content }) => {
+      const existing = files.findIndex(f => f.name === name);
+      if (existing >= 0) {
+        if (confirm(`الملف "${name}" موجود، استبدال؟`)) {
+          files[existing].content = content;
+          files[existing].history = [content];
+          files[existing].historyIndex = 0;
+          currentIndex = existing;
+          imported++;
+        }
+      } else {
+        files.push({ name, content, history: [content], historyIndex: 0 });
+        currentIndex = files.length - 1;
+        imported++;
+      }
+    });
+    currentFileHandle = null;
+    refreshUI();
+    if (imported) toast(`تم استيراد ${imported} ملف`, 'success');
+  });
+}
+
+function downloadCurrent() {
+  if (currentIndex < 0) return;
+  const f = files[currentIndex];
+  const blob = new Blob([f.content], { type: 'text/html;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = f.name;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  toast('تم تنزيل ' + f.name, 'success');
+}
+
+async function openFile() {
+  if (window.showOpenFilePicker) {
+    try {
+      const [handle] = await window.showOpenFilePicker({
+        types: [{ description: 'HTML Files', accept: { 'text/html': ['.html', '.htm'] } }],
+        multiple: true
+      });
+      const file = await handle.getFile();
+      const content = await file.text();
+      const name = file.name;
+      const idx = files.findIndex(f => f.name === name);
+      if (idx >= 0) {
+        if (confirm(`الملف "${name}" موجود، استبدال؟`)) {
+          files[idx].content = content;
+          files[idx].history = [content];
+          files[idx].historyIndex = 0;
+          currentIndex = idx;
+        }
+      } else {
+        files.push({ name, content, history: [content], historyIndex: 0 });
+        currentIndex = files.length - 1;
+      }
+      currentFileHandle = handle;
+      refreshUI();
+      toast('تم فتح ' + name, 'success');
+    } catch (e) {
+      if (e.name !== 'AbortError') toast('تعذر الفتح: ' + e.message, 'error');
+    }
+  } else {
+    fileInput.click();
+  }
+}
+
+async function saveCurrent() {
+  if (currentIndex < 0) return;
+  saveToStorage();
+  if (currentFileHandle) {
+    try {
+      const w = await currentFileHandle.createWritable();
+      await w.write(files[currentIndex].content);
+      await w.close();
+      toast('تم الحفظ في الملف الأصلي', 'success');
+    } catch(e) {
+      toast('تعذر الحفظ، سيتم التنزيل', 'error');
+      downloadCurrent();
+    }
+  } else {
+    downloadCurrent();
+  }
+}
+
+/* =========================================================
+   ==================== محرك البحث ====================
+   ========================================================= */
+function toggleSearchBar(show) {
+  const willShow = (typeof show === 'boolean') ? show : searchBar.classList.contains('hidden');
+  if (willShow) {
+    searchBar.classList.remove('hidden');
+    searchInput.focus();
+    searchInput.select();
+    performSearch();
+  } else {
+    searchBar.classList.add('hidden');
+    searchMatches = [];
+    currentMatchIndex = -1;
+    updateBackdrop();
+    codeEl.focus();
+  }
+}
+
+function performSearch() {
+  const q = searchInput.value;
+  const cs = caseSensitiveEl.checked;
+  searchMatches = [];
+  currentMatchIndex = -1;
+  if (!q) { updateBackdrop(); updateMatchCount(); return; }
+  const text = codeEl.value;
+  const h = cs ? text : text.toLowerCase();
+  const n = cs ? q : q.toLowerCase();
+  let i = 0;
+  while ((i = h.indexOf(n, i)) !== -1) {
+    searchMatches.push({ start: i, end: i + n.length });
+    i += n.length;
+  }
+  if (searchMatches.length) currentMatchIndex = 0;
+  updateBackdrop();
+  updateMatchCount();
+  if (currentMatchIndex >= 0) scrollToCurrent(false);
+}
+
+function updateBackdrop() {
+  const text = codeEl.value;
+  if (!searchMatches.length) {
+    backdropEl.innerHTML = escapeHtml(text) + '\n';
+    return;
+  }
+  let html = '', last = 0;
+  searchMatches.forEach((m, i) => {
+    html += escapeHtml(text.substring(last, m.start));
+    const cls = i === currentMatchIndex ? 'current' : '';
+    html += `<mark class="${cls}">${escapeHtml(text.substring(m.start, m.end))}</mark>`;
+    last = m.end;
+  });
+  html += escapeHtml(text.substring(last)) + '\n';
+  backdropEl.innerHTML = html;
+}
+
+function updateMatchCount() {
+  if (!searchInput.value) { matchCountEl.textContent = ''; return; }
+  if (!searchMatches.length) {
+    matchCountEl.textContent = '0/0';
+    matchCountEl.style.color = 'var(--danger)';
+  } else {
+    matchCountEl.textContent = (currentMatchIndex + 1) + '/' + searchMatches.length;
+    matchCountEl.style.color = 'var(--accent)';
+  }
+}
+
+function scrollToCurrent(focus = true) {
+  if (currentMatchIndex < 0 || currentMatchIndex >= searchMatches.length) return;
+  const m = searchMatches[currentMatchIndex];
+  if (focus) codeEl.focus();
+  try { codeEl.setSelectionRange(m.start, m.end); } catch(e) {}
+  const before = codeEl.value.substring(0, m.start);
+  const line = before.split('\n').length - 1;
+  const lh = parseFloat(getComputedStyle(codeEl).lineHeight) || 21;
+  const target = line * lh + 8 - (codeEl.clientHeight / 2) + (lh / 2);
+  codeEl.scrollTop = Math.max(0, Math.min(target, codeEl.scrollHeight - codeEl.clientHeight));
+  syncScroll();
+  updateBackdrop();
+  updateMatchCount();
+}
+
+function nextMatch() {
+  if (!searchMatches.length) return;
+  currentMatchIndex = (currentMatchIndex + 1) % searchMatches.length;
+  scrollToCurrent(false);
+}
+function prevMatch() {
+  if (!searchMatches.length) return;
+  currentMatchIndex = (currentMatchIndex - 1 + searchMatches.length) % searchMatches.length;
+  scrollToCurrent(false);
+}
+
+function replaceOne() {
+  if (currentMatchIndex < 0 || !searchMatches.length) return;
+  const m = searchMatches[currentMatchIndex];
+  const rep = replaceInput.value;
+  const text = codeEl.value;
+  codeEl.value = text.substring(0, m.start) + rep + text.substring(m.end);
+  files[currentIndex].content = codeEl.value;
+  pushHistory(true);
+  updateLineNumbers();
+  updatePreview();
+  updateStatus();
+  scheduleSave();
+  performSearch();
+}
+
+function replaceAll() {
+  const q = searchInput.value;
+  if (!q) return;
+  const cs = caseSensitiveEl.checked;
+  const rep = replaceInput.value;
+  const text = codeEl.value;
+  const re = new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), cs ? 'g' : 'gi');
+  const count = (text.match(re) || []).length;
+  if (!count) { toast('لا توجد نتائج', 'error'); return; }
+  codeEl.value = text.replace(re, rep);
+  files[currentIndex].content = codeEl.value;
+  pushHistory(true);
+  updateLineNumbers();
+  updatePreview();
+  updateStatus();
+  scheduleSave();
+  performSearch();
+  toast(`تم استبدال ${count} نتيجة`, 'success');
+}
+
+/* =========================================================
+   ==================== القوالب ====================
+   ========================================================= */
+function getTemplate(type, name) {
+  const title = (name || 'صفحة').replace(/\.html?$/i, '');
+  const tpl = {
+    blank: `<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>${title}</title>
+</head>
+<body>
+
+</body>
+</html>`,
+    basic: `<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>${title}</title>
+  <style>
+    body {
+      font-family: system-ui, sans-serif;
+      padding: 40px 20px;
+      background: #f4f4f8;
+      color: #222;
+    }
+    h1 { color: #0e639c; }
+    .card {
+      max-width: 600px;
+      margin: 0 auto;
+      background: #fff;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0,0,0,.08);
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>مرحبًا بالعالم 👋</h1>
+    <p>هذه صفحة HTML بسيطة جاهزة للتعديل.</p>
+  </div>
+</body>
+</html>`,
+    form: `<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>${title}</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background:#f4f4f8; display:flex; justify-content:center; align-items:center; min-height:100vh; margin:0; padding:20px; }
+    form { background:#fff; padding:30px; border-radius:12px; box-shadow:0 4px 20px rgba(0,0,0,.08); width:100%; max-width:400px; }
+    h2 { margin-top:0; color:#0e639c; text-align:center; }
+    label { display:block; margin:12px 0 6px; font-size:14px; }
+    input, textarea { width:100%; padding:10px; border:1px solid #ccc; border-radius:6px; font-family:inherit; font-size:14px; box-sizing:border-box; }
+    button { width:100%; padding:12px; margin-top:16px; background:#0e639c; color:#fff; border:none; border-radius:6px; cursor:pointer; font-size:15px; }
+    button:hover { background:#1177bb; }
+  </style>
+</head>
+<body>
+  <form onsubmit="event.preventDefault(); alert('تم الإرسال');">
+    <h2>تواصل معنا</h2>
+    <label>الاسم</label>
+    <input type="text" required>
+    <label>البريد الإلكتروني</label>
+    <input type="email" required>
+    <label>الرسالة</label>
+    <textarea rows="4" required></textarea>
+    <button type="submit">إرسال</button>
+  </form>
+</body>
+</html>`,
+    grid: `<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>${title}</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin:0; padding:20px; background:#f4f4f8; }
+    .grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap:16px; }
+    .item { background:#fff; padding:30px; border-radius:10px; text-align:center; box-shadow:0 2px 10px rgba(0,0,0,.06); }
+  </style>
+</head>
+<body>
+  <h1>شبكة CSS Grid</h1>
+  <div class="grid">
+    <div class="item">عنصر 1</div>
+    <div class="item">عنصر 2</div>
+    <div class="item">عنصر 3</div>
+    <div class="item">عنصر 4</div>
+    <div class="item">عنصر 5</div>
+    <div class="item">عنصر 6</div>
+  </div>
+</body>
+</html>`,
+    flex: `<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>${title}</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin:0; min-height:100vh; display:flex; flex-direction:column; }
+    header, footer { background:#0e639c; color:#fff; padding:16px; text-align:center; }
+    main { flex:1; padding:20px; display:flex; gap:16px; flex-wrap:wrap; }
+    .box { flex:1; min-width:150px; background:#eef4fa; padding:20px; border-radius:8px; }
+  </style>
+</head>
+<body>
+  <header>الرأس</header>
+  <main>
+    <div class="box">عمود 1</div>
+    <div class="box">عمود 2</div>
+    <div class="box">عمود 3</div>
+  </main>
+  <footer>التذييل</footer>
+</body>
+</html>`
+  };
+  return tpl[type] || tpl.blank;
+}
+
+function applyTemplate(type) {
+  const name = files[currentIndex]?.name || 'index.html';
+  codeEl.value = getTemplate(type, name);
+  files[currentIndex].content = codeEl.value;
+  pushHistory(true);
+  updateAll();
+  scheduleSave();
+  document.getElementById('templatesModal').classList.add('hidden');
+  toast('تم تطبيق القالب', 'success');
+}
+
+/* =========================================================
+   ==================== تنسيق الكود ====================
+   ========================================================= */
+function formatCode() {
+  let html = codeEl.value.replace(/\r\n/g, '\n');
+  const voidTags = new Set(['area','base','br','col','embed','hr','img','input','link','meta','param','source','track','wbr']);
+  const tokens = html.split(/(<[^>]+>)/g).filter(t => t.length > 0);
+  let out = '', indent = 0;
+  for (const token of tokens) {
+    const t = token.trim();
+    if (!t) continue;
+    if (/^<\//.test(t)) {
+      indent = Math.max(0, indent - 1);
+      out += '  '.repeat(indent) + t + '\n';
+    } else if (/^<!--/.test(t) || /^<!/.test(t)) {
+      out += '  '.repeat(indent) + t + '\n';
+    } else if (/^</.test(t)) {
+      const m = t.match(/^<(\w+)/);
+      const name = m ? m[1].toLowerCase() : '';
+      const self = t.endsWith('/>') || voidTags.has(name);
+      out += '  '.repeat(indent) + t + '\n';
+      if (!self) indent++;
+    } else {
+      out += '  '.repeat(indent) + t + '\n';
+    }
+  }
+  const formatted = out.trim();
+  if (formatted === codeEl.value) { toast('الكود منسق بالفعل'); return; }
+  codeEl.value = formatted;
+  files[currentIndex].content = formatted;
+  pushHistory(true);
+  updateAll();
+  scheduleSave();
+  toast('تم تنسيق الكود', 'success');
+}
+
+/* =========================================================
+   ==================== أحداث المحرر ====================
+   ========================================================= */
+codeEl.addEventListener('input', () => {
+  if (currentIndex < 0) return;
+  files[currentIndex].content = codeEl.value;
+  updateLineNumbers();
+  updatePreview();
+  updateStatus();
+  scheduleSave();
+  scheduleHistory();
+  if (!searchBar.classList.contains('hidden') && searchInput.value) {
+    clearTimeout(searchDebounce);
+    searchDebounce = setTimeout(performSearch, 200);
+  } else {
+    updateBackdrop();
+  }
+});
+
+codeEl.addEventListener('scroll', syncScroll);
+codeEl.addEventListener('click', updateCursorPos);
+codeEl.addEventListener('keyup', updateCursorPos);
+codeEl.addEventListener('select', updateCursorPos);
+
+codeEl.addEventListener('keydown', (e) => {
+  if (e.key === 'Tab' && !e.shiftKey) {
+    e.preventDefault();
+    const s = codeEl.selectionStart, en = codeEl.selectionEnd;
+    codeEl.value = codeEl.value.substring(0, s) + '  ' + codeEl.value.substring(en);
+    codeEl.selectionStart = codeEl.selectionEnd = s + 2;
+    codeEl.dispatchEvent(new Event('input'));
+  } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !e.shiftKey) {
+    e.preventDefault();
+    undo();
+  } else if ((e.ctrlKey || e.metaKey) && (e.key.toLowerCase() === 'y' || (e.shiftKey && e.key.toLowerCase() === 'z'))) {
+    e.preventDefault();
+    redo();
+  }
+});
+
+/* =========================================================
+   ==================== أحداث عامة ====================
+   ========================================================= */
+document.getElementById('menuBtn').onclick = () => sidebar.classList.toggle('open');
+document.getElementById('newFileBtn').onclick = createNewFile;
+document.getElementById('importFileBtn').onclick = () => fileInput.click();
+document.getElementById('undoBtn').onclick = undo;
+document.getElementById('redoBtn').onclick = redo;
+document.getElementById('saveBtn').onclick = saveCurrent;
+document.getElementById('searchToggle').onclick = () => toggleSearchBar();
+document.getElementById('refreshPreview').onclick = updatePreview;
+
+document.getElementById('prevMatch').onclick = prevMatch;
+document.getElementById('nextMatch').onclick = nextMatch;
+document.getElementById('closeSearch').onclick = () => toggleSearchBar(false);
+document.getElementById('replaceBtn').onclick = replaceOne;
+document.getElementById('replaceAllBtn').onclick = replaceAll;
+
+searchInput.addEventListener('input', () => {
+  clearTimeout(searchDebounce);
+  searchDebounce = setTimeout(performSearch, 120);
+});
+caseSensitiveEl.addEventListener('change', performSearch);
+searchInput.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') { e.preventDefault(); e.shiftKey ? prevMatch() : nextMatch(); }
+  else if (e.key === 'Escape') toggleSearchBar(false);
+});
+replaceInput.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') { e.preventDefault(); replaceOne(); }
+});
+
+fileInput.addEventListener('change', (e) => {
+  if (e.target.files.length) { importFiles(e.target.files); fileInput.value = ''; }
+});
+
+/* ============ More menu ============ */
+document.getElementById('moreBtn').onclick = (e) => {
+  e.stopPropagation();
+  moreMenu.classList.toggle('hidden');
+};
+document.addEventListener('click', (e) => {
+  if (!moreMenu.classList.contains('hidden') && !moreMenu.contains(e.target) && e.target.id !== 'moreBtn') {
+    moreMenu.classList.add('hidden');
+  }
+  if (window.innerWidth <= 768 && !sidebar.contains(e.target) && e.target.id !== 'menuBtn' && !document.getElementById('menuBtn').contains(e.target)) {
+    sidebar.classList.remove('open');
+  }
+});
+
+moreMenu.addEventListener('click', (e) => {
+  const btn = e.target.closest('button[data-act]');
+  if (!btn) return;
+  const act = btn.dataset.act;
+  moreMenu.classList.add('hidden');
+  switch (act) {
+    case 'new': createNewFile(); break;
+    case 'import': openFile(); break;
+    case 'save': saveCurrent(); break;
+    case 'download': downloadCurrent(); break;
+    case 'rename': if (currentIndex >= 0) renameFile(currentIndex); break;
+    case 'duplicate': duplicateFile(); break;
+    case 'templates': document.getElementById('templatesModal').classList.remove('hidden'); break;
+    case 'format': formatCode(); break;
+    case 'wrap': settings.wrap = !settings.wrap; applySettings(); saveSettings(); toast(settings.wrap ? 'التفاف الأسطر مفعّل' : 'التفاف الأسطر معطّل'); break;
+    case 'font-plus': settings.fontSize = Math.min(28, settings.fontSize + 1); applySettings(); saveSettings(); break;
+    case 'font-minus': settings.fontSize = Math.max(10, settings.fontSize - 1); applySettings(); saveSettings(); break;
+    case 'theme': settings.theme = settings.theme === 'dark' ? 'light' : 'dark'; applySettings(); saveSettings(); toast(settings.theme === 'dark' ? 'المظهر الداكن' : 'المظهر الفاتح'); break;
+    case 'shortcuts': document.getElementById('shortcutsModal').classList.remove('hidden'); break;
+    case 'about': document.getElementById('aboutModal').classList.remove('hidden'); break;
+  }
+});
+
+/* ============ Modals ============ */
+document.getElementById('closeShortcuts').onclick = () => document.getElementById('shortcutsModal').classList.add('hidden');
+document.getElementById('closeTemplates').onclick = () => document.getElementById('templatesModal').classList.add('hidden');
+document.getElementById('closeAbout').onclick = () => document.getElementById('aboutModal').classList.add('hidden');
+document.querySelectorAll('.modal-bg').forEach(m => {
+  m.addEventListener('click', (e) => { if (e.target === m) m.classList.add('hidden'); });
+});
+document.querySelectorAll('#templatesModal a[data-tpl]').forEach(a => {
+  a.addEventListener('click', (e) => { e.preventDefault(); applyTemplate(a.dataset.tpl); });
+});
+
+/* ============ Keyboard shortcuts ============ */
+document.addEventListener('keydown', (e) => {
+  const mod = e.ctrlKey || e.metaKey;
+  if (mod && e.key.toLowerCase() === 'f') { e.preventDefault(); toggleSearchBar(true); }
+  else if (mod && e.key.toLowerCase() === 's') { e.preventDefault(); saveCurrent(); }
+  else if (mod && e.key.toLowerCase() === 'n') { e.preventDefault(); createNewFile(); }
+  else if (mod && e.key.toLowerCase() === 'o') { e.preventDefault(); openFile(); }
+  else if (e.key === 'Escape') {
+    document.querySelectorAll('.modal-bg').forEach(m => m.classList.add('hidden'));
+    moreMenu.classList.add('hidden');
+  }
+});
+
+/* ============ بدء التشغيل ============ */
+loadSettings();
+loadFiles();
+refreshUI();
+updateBackdrop();
+setTimeout(updateCursorPos, 100);
+
+// إخفاء شاشة البداية
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    document.getElementById('splash').classList.add('hide');
+    setTimeout(() => document.getElementById('splash').remove(), 700);
+  }, 1300);
+});
+
+// تحديث المؤشر عند تغيير الاختيار
+document.addEventListener('selectionchange', () => {
+  if (document.activeElement === codeEl) updateCursorPos();
+});
+</script>
+</body>
+</html>
